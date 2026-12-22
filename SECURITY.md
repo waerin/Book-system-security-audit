@@ -2,7 +2,7 @@
 
 Audit date: 22 December 2026
 Auditor: Ayoub Ouarain (own application, scanned locally)
-Tools: Semgrep 1.190.0 (SAST, --config auto, 304 rules), Bandit (SAST), manual code review, manual DAST checks with curl. OWASP ZAP scan pending on local machine.
+Tools: Semgrep 1.190.0 (SAST, --config auto, 304 rules), Bandit (SAST), manual code review, manual DAST checks with curl, OWASP ZAP 2.17.1 active scan against the local app (23 December 2026, report in reports/zap-report.html).
 
 ## Summary
 
@@ -49,3 +49,16 @@ All 8 findings fixed:
 Verification: functional test passed (login works, POST without CSRF token returns 400, security headers present).
 Re-scan: Semgrep 4 findings -> 0. Bandit 2 findings -> 0.
 Reports: reports/semgrep-after.json, reports/bandit-after.json, original code in reports/app-before.py.txt.
+
+## OWASP ZAP active scan (23 December 2026)
+
+ZAP 2.17.1, spider and active scan against http://127.0.0.1:5000 after manual authenticated exploration, 3,982 requests. Raw report: reports/zap-report.html. Summary: 2 High, 1 Medium, 1 Low, 3 Informational alert types.
+
+Triage:
+- High, SQL Injection (3 instances, POST /books/1/edit, title and author): false positive. Every query in app.py uses parameterized placeholders, verified by code review and by Semgrep finding no SQL injection. The boolean comparison is confused by the edit flow itself: a successful edit changes the stored title/author and redirects to the book list, so response content changes with the submitted value without any injection.
+- High, Spring4Shell CVE-2022-22965 (2 instances): false positive. This is a Flask/Python application with no Spring Framework or Java. ZAP's evidence is the 400 response from CSRF validation rejecting the probe.
+- Medium, CSP missing frame-ancestors, form-action, base-uri: valid. Fixed by extending the Content-Security-Policy header with frame-ancestors 'none', form-action 'self', base-uri 'self'.
+- Low, Server header leaks Werkzeug/Python versions: known, already finding 8. The Flask development server sets this banner; deployment behind a production WSGI server removes it.
+- Informational, authentication request and session management identified, user agent fuzzer: expected behaviour, no action.
+
+Caveat recorded honestly: ZAP's report insights show a 100% authentication failure rate for its automated re-authentication, because the login form's CSRF token was not refreshed in the form-based auth configuration. The spider and active scan still reached authenticated pages (book list and edit endpoints returned 200 with content) using the session from manual exploration, but automated re-login did not succeed. A re-run with corrected anti-CSRF token handling in ZAP is the remaining verification step.
