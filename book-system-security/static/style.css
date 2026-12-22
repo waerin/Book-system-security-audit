@@ -1,0 +1,20 @@
+body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; }
+.container { max-width: 960px; margin: 30px auto; padding: 0 16px; }
+h1 { color: #1f4e79; }
+.card { background: #fff; padding: 20px; border-radius: 8px; max-width: 420px;
+        box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.card label { display: block; margin-bottom: 12px; }
+.card input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+button, .btn { background: #1f4e79; color: #fff; border: none; padding: 8px 16px;
+               border-radius: 4px; cursor: pointer; text-decoration: none; }
+button.link { background: none; color: #c0392b; padding: 0; }
+.flash { background: #fdecea; border: 1px solid #f5c6cb; padding: 10px;
+         border-radius: 4px; margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; background: #fff; margin-top: 12px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
+th { background: #1f4e79; color: #fff; }
+.topbar { display: flex; justify-content: space-between; align-items: center; }
+.searchbar { margin: 12px 0; display: flex; gap: 8px; align-items: center; }
+.searchbar input { padding: 8px; width: 260px; }
+.hint { color: #666; font-size: 13px; }
+a { color: #1f4e79; }

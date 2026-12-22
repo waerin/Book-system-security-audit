@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Books - Library Book Management{% endblock %}
+{% block content %}
+<div class="topbar">
+  <h1>Book List</h1>
+  <div>
+    <span>Logged in as <b>{{ session.username }}</b></span>
+    <a href="{{ url_for('logout') }}">Log out</a>
+  </div>
+</div>
+<form method="get" class="searchbar">
+  <input type="text" name="q" placeholder="Search title / author / ISBN" value="{{ q }}">
+  <button type="submit">Search</button>
+  <a href="{{ url_for('book_add') }}" class="btn">+ Add Book</a>
+</form>
+<table>
+  <tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Publisher</th>
+      <th>Year</th><th>Category</th><th>Qty</th><th>Actions</th></tr>
+  {% for b in books %}
+  <tr>
+    <td>{{ b.id }}</td><td>{{ b.title }}</td><td>{{ b.author }}</td><td>{{ b.isbn }}</td>
+    <td>{{ b.publisher }}</td><td>{{ b.publish_year or '' }}</td>
+    <td>{{ b.category }}</td><td>{{ b.quantity }}</td>
+    <td>
+      <a href="{{ url_for('book_edit', book_id=b.id) }}">Edit</a>
+      <!-- nosemgrep: django-no-csrf-token -- Flask app, CSRF token field below -->
+<!-- nosemgrep: django-no-csrf-token -- Flask app, CSRF token field below -->
+      <form method="post" action="{{ url_for('book_delete', book_id=b.id) }}" style="display:inline"
+            onsubmit="return confirm('Delete this book?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="link">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9">No books found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
