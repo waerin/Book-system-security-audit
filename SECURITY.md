@@ -1,0 +1,51 @@
+# Security Audit: Library Book Management System
+
+Audit date: 22 December 2026
+Auditor: Ayoub Ouarain (own application, scanned locally)
+Tools: Semgrep 1.190.0 (SAST, --config auto, 304 rules), Bandit (SAST), manual code review, manual DAST checks with curl. OWASP ZAP scan pending on local machine.
+
+## Summary
+
+Semgrep: 4 findings. Bandit: 2 findings (1 high, 1 low). Manual review: 5 further issues tools did not flag. No SQL injection and no XSS found: all queries are parameterized and Jinja autoescaping is on.
+
+## Findings
+
+| # | Finding | Severity | Source | Location | Fix |
+|---|---------|----------|--------|----------|-----|
+| 1 | Flask debug mode enabled, Werkzeug debugger exposed | High | Semgrep, Bandit B201 | app.py:200 | debug=False, control via environment |
+| 2 | Hardcoded secret key in source, session cookies forgeable | High | Bandit B105, manual | app.py:9 | Load from environment variable |
+| 3 | Plaintext password storage and comparison | High | Manual | app.py login, init_db | Werkzeug generate_password_hash / check_password_hash |
+| 4 | Default credentials admin/admin123 seeded and in README | High | Manual | app.py init_db | Create admin from environment, force change |
+| 5 | No CSRF protection on add/edit/delete/login forms | Medium | Semgrep (3 forms) | templates/*.html | CSRF tokens on all POST forms |
+| 6 | Session cookie flags not set (Secure, SameSite) | Medium | Manual DAST | app config | SESSION_COOKIE_HTTPONLY/SAMESITE/SECURE |
+| 7 | Missing security headers (CSP, X-Frame-Options, X-Content-Type-Options) | Low | Manual DAST | response headers | after_request header hook |
+| 8 | Server banner discloses Werkzeug/Python versions | Low | Manual DAST | Server header | Production WSGI server, suppress banner |
+
+## What was already done right
+
+- Parameterized SQL everywhere (? placeholders): no SQL injection surface.
+- Jinja autoescaping, no |safe filters: stored XSS via book fields blocked.
+- Delete is POST-only and login-required; all book routes behind login_required.
+- Input validation on year/quantity with error handling.
+
+## Reports
+
+- reports/semgrep-before.json
+- reports/bandit-before.json
+- reports/manual-dast-before.txt
+
+## Status: fixed and re-scanned (22 December 2026)
+
+All 8 findings fixed:
+1. Debug off by default (FLASK_DEBUG=1 to enable locally).
+2. Secret key from SECRET_KEY environment variable, random per-process fallback.
+3. Passwords hashed with Werkzeug generate_password_hash, verified with check_password_hash.
+4. No default credentials: admin account created only when ADMIN_PASSWORD is set.
+5. CSRF tokens on all POST forms, validated with secrets.compare_digest. Semgrep's Django CSRF rule initially kept flagging the Flask templates; triaged as false positive and suppressed with nosemgrep comments explaining why.
+6. Session cookie HttpOnly + SameSite=Lax, Secure behind COOKIE_SECURE=1.
+7. CSP, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy no-referrer on every response.
+8. Banner: run behind a production WSGI server in deployment (documented, not code).
+
+Verification: functional test passed (login works, POST without CSRF token returns 400, security headers present).
+Re-scan: Semgrep 4 findings -> 0. Bandit 2 findings -> 0.
+Reports: reports/semgrep-after.json, reports/bandit-after.json, original code in reports/app-before.py.txt.
