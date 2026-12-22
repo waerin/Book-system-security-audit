@@ -48,5 +48,4 @@ Secure when the app runs behind HTTPS.
 
 This app was audited with Semgrep (SAST) and Bandit, plus manual code
 review and manual DAST checks. Semgrep went from 4 findings to 0 and
-Bandit from 2 findings to 0 after the fixes. An OWASP ZAP scan is still
-pending. Details in SECURITY.md.
+Bandit from 2 findings to 0 after the fixes. An authenticated OWASP ZAP active scan was also run; triage is in SECURITY.md.

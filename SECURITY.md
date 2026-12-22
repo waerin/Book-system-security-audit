@@ -34,9 +34,9 @@ Semgrep: 4 findings. Bandit: 2 findings (1 high, 1 low). Manual review: 5 furthe
 - reports/bandit-before.json
 - reports/manual-dast-before.txt
 
-## Status: fixed and re-scanned (22 December 2026)
+## Status: 7 fixed, 1 documented (22 December 2026)
 
-All 8 findings fixed:
+Seven of the 8 findings fixed in code; finding 8 (server banner) is documented for deployment:
 1. Debug off by default (FLASK_DEBUG=1 to enable locally).
 2. Secret key from SECRET_KEY environment variable, random per-process fallback.
 3. Passwords hashed with Werkzeug generate_password_hash, verified with check_password_hash.
